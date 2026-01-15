@@ -10,7 +10,7 @@ async function fetchAndSyncContinents() {
   try {
     const response = await axios.get('https://cricket.sportmonks.com/api/v2.0/continents', {
     params: {
-        api_token: process.env.SPORTMONKS_API_KEY, 
+        api_token: 'yJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnY2ZtcG1nZmNkdG9yeGN3YnJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2MTcyNjAsImV4cCI6MjA4MzE5MzI2MH0.36Af-cd6O3ZN6YiB_tgAXFbZMTqfuY-6Q-8eA3lu4to', 
     }
 });
     const continents = response.data.data;
