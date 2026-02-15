@@ -2,84 +2,78 @@ import axios from "axios";
 import supabase from "../config/database.js";
 import 'dotenv/config';
 
-
-
-
 async function fetchAndSyncPlayers() {
-  console.log(`--- Sync Started at ${new Date().toLocaleTimeString()} ---`);
+  console.log(`--- IPL Player Sync Started at ${new Date().toLocaleTimeString()} ---`);
   try {
-    const response = await axios.get('https://cricket.sportmonks.com/api/v2.0/players', {
-    params: {
-        api_token: 'jQE9XDLrl5BhqLNJfRBVjH51yUnb15AvtpmaPqcgklNvhpEpbsWuwEx0UQ5y', 
-        include: 'career'
-    }
-});
-    const players = response.data.data;
+    // 1. Identify the current IPL Season ID (League ID 1)
+    const leagueRes = await axios.get('https://cricket.sportmonks.com/api/v2.0/leagues', {
+      params: { api_token: process.env.SPORTMONKS_API_KEY }
+    });
+
+    const iplLeague = leagueRes.data.data.find(l => l.id === 1);
+    if (!iplLeague) return console.log("IPL League not found.");
     
-    
-    
-    if (!players || players.length === 0) {
-      console.log('No Players found at the moment.');
+    const iplSeasonID = iplLeague.season_id; // Value: 1795
+    console.log(`Targeting Season: ${iplSeasonID}`);
+
+    // 2. Fetch Teams with Squad Include
+    const teamsRes = await axios.get('https://cricket.sportmonks.com/api/v2.0/teams', {
+      params: {
+        api_token: process.env.SPORTMONKS_API_KEY,
+        include: 'squad'
+      }
+    });
+
+    // Handle single team or array response
+    const allTeams = Array.isArray(teamsRes.data.data) ? teamsRes.data.data : [teamsRes.data.data];
+
+    // 3. Extract and Filter Players based on nested squad.season_id
+    const playersToSync = allTeams.flatMap(team => {
+      const playerList = team.squad || [];
+
+      return playerList
+        // Path: member.squad.season_id (based on your JSON structure)
+        .filter(member => member.squad && member.squad.season_id === iplSeasonID)
+        .map(member => ({
+          id: member.id,
+          name: member.fullname,
+          photo: member.image_path,
+          ipl_team_id: team.id,
+          batting_style: member.battingstyle,
+          bowling_style: member.bowlingstyle,
+          created_at: new Date()
+        }));
+    });
+
+    if (playersToSync.length === 0) {
+      console.log(`No players found matching Season ID ${iplSeasonID}.`);
       return;
     }
 
-    const formattedData = players.map(f => ({
+    // 4. Deduplicate (Players often appear multiple times in historical data)
+    const uniquePlayers = Array.from(
+      new Map(playersToSync.map(p => [p.id, p])).values()
+    );
+    console.log(`Syncing ${uniquePlayers.length} unique players...`);
+if (uniquePlayers.length > 0) {
+    console.log("Actual keys in the object:", Object.keys(uniquePlayers[0]));
+}
+
+    console.log(`Syncing ${uniquePlayers.length} unique players to Supabase...`);
     
-      id: f.id,
-      country_id: f.country_id,
-      firstname: f.firstname,
-      lastname: f.lastname,
-      fullname: f.fullname,
-      image_path: f.image_path,
-      dateofbirth: f.dateofbirth,
-      gender: f.gender,
-      
-      position_id: f.position?.id,
-      bowlingstyle: f.bowlingstyle,
-      battingstyle: f.battingstyle,
-      updated_at: new Date()
-  }));
-const formattedCareers = players.flatMap(p => {
-    // If the player has no career data, return an empty array
-    if (!p.career || !Array.isArray(p.career)) return [];
 
-    // Map each career entry into its own row
-    return p.career.map(c => ({
-        player_id: p.id,
-        // season_id: c.season_id,
-        type: c.type,
-        
-        // Reach into the nested objects correctly
-        matches: c.batting?.matches || 0,
-        runs_scored: c.batting?.runs_scored || 0,
-        highest_inning_score: c.batting?.highest_inning_score || 0,
-        strike_rate: c.batting?.strike_rate || 0,
-        average: c.batting?.average || 0,
-        hundreds: c.batting?.hundreds || 0,
-        
-        economy: c.bowling?.economy || 0,
-        wickets: c.bowling?.wickets || 0,
-        
-        updated_at: new Date()
-    }));
-});
-
+    // 5. Upsert to Supabase
     const { error } = await supabase
       .from('players')
-      .upsert(formattedData, { onConflict: 'id' });
-
-    await supabase.from('player_careers').upsert(formattedCareers)
-
+      .upsert(uniquePlayers, { onConflict: 'id' });
 
     if (error) throw error;
 
-    console.log(`Updated ${formattedData.length} players successfully.`);
+    console.log(`Successfully synced ${uniquePlayers.length} players!`);
 
   } catch (error) {
-    
-    console.error(' Sync failed:', error.response?.data?.error?.message || error.message);
+    console.error('Sync failed:', error.message);
   }
 }
-
 
 export default fetchAndSyncPlayers;
