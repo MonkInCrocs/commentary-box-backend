@@ -2,6 +2,12 @@ import 'dotenv/config';
 import supabase from "./config/database.js";
 import axios from 'axios';
 import syncUpcomingMatches from './functions/update_upcoming_matches.js';
+import fetchAndSyncIPLPlayers from './functions/update_players.js';
+import fetchAndSyncICCTeams from './functions/update_teams_ICC.js';
+import fetchAndSyncIPLTeams from './functions/update_teams_IPL.js';
+import syncPreviousMatches from './functions/update_previous_matches.js';
+import syncLiveMatches from './functions/update_live.js';
+import syncMenT20IRankings from './functions/update_T20Irankings.js';
 
 
 async function checkConnection() {
@@ -191,8 +197,8 @@ checkConnection();
 //     }
 // }
 
-syncUpcomingMatches();
+// syncUpcomingMatches();
 
 // setInterval(syncUpcomingMatches, 900000);
 
-
+syncMenT20IRankings();

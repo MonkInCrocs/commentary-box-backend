@@ -81,6 +81,10 @@ async function syncPreviousMatches() {
             // --- STEP B: UPSERT PARENT MATCH ---
             const team1Runs = fullMatch.scoreboards?.find(s => s.team_id === fullMatch.localteam_id && s.type === 'total')?.total || 0;
             const team2Runs = fullMatch.scoreboards?.find(s => s.team_id === fullMatch.visitorteam_id && s.type === 'total')?.total || 0;
+            const team1Wickets = fullMatch.scoreboards?.find(s => s.team_id === fullMatch.localteam_id && s.type === 'total')?.wickets || 0;
+            const team2Wickets = fullMatch.scoreboards?.find(s => s.team_id === fullMatch.visitorteam_id && s.type === 'total')?.wickets || 0;
+            const team1Overs = fullMatch.scoreboards?.find(s => s.team_id === fullMatch.localteam_id && s.type === 'total')?.overs || 0;
+            const team2Overs = fullMatch.scoreboards?.find(s => s.team_id === fullMatch.visitorteam_id && s.type === 'total')?.overs || 0;
 
             const { error: matchError } = await supabase.from('previous_matches').upsert({
                 match_id: fullMatch.id,
@@ -93,6 +97,10 @@ async function syncPreviousMatches() {
                 winner: fullMatch.winner_team_id,
                 team1_runs: team1Runs,
                 team2_runs: team2Runs,
+                team1_wickets: team1Wickets,
+                team2_wickets: team2Wickets,
+                team1_overs: team1Overs,
+                team2_overs: team2Overs,
                 tosswon_id: fullMatch.toss_won_team_id,
                 archived_at: new Date().toISOString()
             }, { onConflict: 'match_id' });

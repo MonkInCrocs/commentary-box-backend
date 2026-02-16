@@ -23,6 +23,7 @@ async function fetchAndSyncICCTeams() {
 const iplTeams = allseasons
     .filter(s => s.id === 1770 && s.league_id === 17) // Filter for the specific IPL season
     .flatMap(s => (s.teams || []).map(t => ({ // Reach into the teams array
+        league_id: s.league_id,
         id: t.id,
         name: t.name,
         national_team: t.national_team,
@@ -42,7 +43,7 @@ const iplTeams = allseasons
       new Map(iplTeams.map(item => [item.id, item])).values()
     );
 
-    console.table(uniqueIPLTeams.slice(0,20))
+    console.table(uniqueIPLTeams.slice(0,30))
 
     const { error } = await supabase
       .from('teams')
@@ -50,7 +51,7 @@ const iplTeams = allseasons
 
     if (error) throw error;
 
-    console.log(`Successfully synced ${uniqueIPLTeams.length} IPL teams.`);
+    console.log(`Successfully synced ${uniqueIPLTeams.length} ICC teams.`);
 
   } catch (error) {
     console.error('Sync failed:', error.response?.data?.error?.message || error.message);

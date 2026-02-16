@@ -24,6 +24,7 @@ const iplTeams = allseasons
     .filter(s => s.id === 1795 && s.league_id === 1) // Filter for the specific IPL season
     .flatMap(s => (s.teams || []).map(t => ({ // Reach into the teams array
         id: t.id,
+        league_id: s.league_id,
         name: t.name,
         national_team: t.national_team,
         team_flag: t.image_path,
