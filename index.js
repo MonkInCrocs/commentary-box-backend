@@ -2,6 +2,8 @@ import 'dotenv/config';
 import supabase from "./config/database.js";
 import axios from 'axios';
 import syncLiveMatches from './functions/update_live.js';
+import syncBattingStats from './functions/update_batting.js';
+import syncBowlingStats from './functions/update_bowling.js';
 
 
 
