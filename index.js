@@ -4,76 +4,96 @@ import axios from 'axios';
 import syncLiveMatches from './functions/update_live.js';
 import syncBattingStats from './functions/update_batting.js';
 import syncBowlingStats from './functions/update_bowling.js';
+import fetchAndSyncLeagues from './functions/updateleagues.js';
+import fetchAndSyncSeasons from './functions/update_seasons.js';
+import fetchAndSyncICCTeams from './functions/update_teams_ICC.js';
+import fetchAndSyncIPLTeams from './functions/update_teams_IPL.js';
+import fetchAndSyncICCPlayers from './functions/update_players_ICC.js';
+import fetchAndSyncIPLPlayers from './functions/update_players.js';
+import { fetchAndSyncVenues } from './functions/update_venues.js';
+import syncPreviousMatches from './functions/update_previous_matches.js';
+import syncUpcomingMatches from './functions/update_upcoming_matches.js';
+import syncMenT20IRankings from './functions/update_team-rankings.js';
+
+import syncLeagueStandings from './functions/update_standings.js';
+import syncMenRankings from './functions/update_team-rankings.js';
 
 
-
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 async function checkConnection() {
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('live_matches')
       .select('*')
       .limit(1);
 
     if (error) {
       console.error('Connection Error:', error.message);
-      return false;
+      return;
     }
-    console.log('✅ Supabase Connected Successfully!');
-    return true;
+    console.log(' Supabase Connected Successfully!');
   } catch (err) {
-    console.error('❌ Unexpected Connection Error:', err.message);
-    return false;
+    console.error(' Unexpected Connection Error:', err.message);
   }
 }
 
-async function start() {
-  console.log('🚀 Starting Long-Running Sync Service...');
-  const connected = await checkConnection();
-  if (!connected) {
-    console.error('🛑 Failed to connect to Supabase. Exiting...');
-    process.exit(1);
-  }
 
-  while (true) {
-    try {
-      await runSync();
-      console.log(`😴 Waiting 60 seconds for next cycle...`);
-      await sleep(60000); // 1 minute interval
-    } catch (error) {
-      console.error("🔥 Global Error in Sync Loop:", error.message);
 
-      // Backoff on rate limit or other serious errors
-      if (error.message?.includes('429') || error.response?.status === 429) {
-        console.warn('⚠️ Rate limit detected. Backing off for 5 minutes...');
-        await sleep(300000);
-      } else {
-        await sleep(10000); // Small delay on other errors to avoid tight loops
-      }
-    }
-  }
-}
+checkConnection();
 
-async function runSync() {
-  try {
-    const syncStartTime = new Date().toISOString();
-    console.log(`\n--- 🔄 Sync Cycle Started: ${new Date().toLocaleTimeString()} ---`);
 
-    await syncLiveMatches(syncStartTime);
-    await syncBattingStats();
-    await syncBowlingStats();
 
-    console.log(`✅ Sync Cycle Completed Successfully.`);
-  } catch (error) {
-    console.error("❌ Critical Error in runSync:", error.message);
-    throw error; // Re-throw to be handled by the main loop backoff
-  }
-}
 
-start();
+// runLiveSync();
 
-// syncUpcomingMatches();
+// setInterval(runLiveSync, 60000);
+// async function runLiveSync() {
+//     try {
+//         const syncStartTime = new Date().toISOString();        
+//         console.log(`\n--- Sync Cycle: ${new Date().toLocaleTimeString()} ---`);
+        
+        
+//         await syncLiveMatches(syncStartTime);
+        
+        
+//         await syncBattingStats();
 
-// setInterval(syncUpcomingMatches, 900000);
+//         await syncBowlingStats();
+//     } catch (error) {
+//         console.error("Critical Error in Sync Cycle:", error);
+//     }
+// }
 
+// DailySync();
+// setInterval(DailySync, 86400000);
+
+// async function DailySync()
+// {
+  
+
+//   await fetchAndSyncVenues();
+
+//   await fetchAndSyncLeagues();
+
+//   await fetchAndSyncSeasons();
+
+//   await fetchAndSyncICCTeams();
+
+//   await fetchAndSyncIPLTeams();
+
+//   await fetchAndSyncICCPlayers();
+
+//   await fetchAndSyncIPLPlayers();
+
+//   await syncPreviousMatches();
+
+//   await syncUpcomingMatches();
+
+//   await syncMenRankings();
+
+//   await console.log('Daily Sync Completed Successfully');
+// }
+
+
+
+syncMenRankings();
