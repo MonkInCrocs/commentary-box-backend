@@ -4,7 +4,7 @@ import 'dotenv/config';
 
 async function syncLeagueStandings() {
     console.log(`--- 📊 League Standings Refresh Started at ${new Date().toLocaleTimeString()} ---`);
-    
+
     // Target Leagues: 17 (ICC) and 1 (IPL)
     const leagueIds = [17, 1];
 
@@ -20,9 +20,9 @@ async function syncLeagueStandings() {
 
             // 2. Fetch the fresh standings data
             const standingsRes = await axios.get(`https://cricket.sportmonks.com/api/v2.0/standings/season/${currentSeasonId}`, {
-                params: { 
+                params: {
                     api_token: process.env.SPORTMONKS_API_KEY,
-                    include: 'stage' 
+                    include: 'stage'
                 }
             });
 
@@ -60,7 +60,11 @@ async function syncLeagueStandings() {
                 noresult: s.noresult,
                 points: s.points,
                 netto_run_rate: s.netto_run_rate,
-                recent_form: s.recent_form, // Array stored in _text
+                recent_form: Array.isArray(s.recent_form)
+                    ? s.recent_form
+                    : (typeof s.recent_form === 'string' && s.recent_form.length > 0)
+                        ? s.recent_form.split(',').map(r => r.trim())
+                        : [],
                 stage_name: s.stage?.name || 'Regular Season',
                 updated_at: new Date().toISOString()
             }));

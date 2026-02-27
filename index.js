@@ -13,10 +13,9 @@ import fetchAndSyncIPLPlayers from './functions/update_players.js';
 import { fetchAndSyncVenues } from './functions/update_venues.js';
 import syncPreviousMatches from './functions/update_previous_matches.js';
 import syncUpcomingMatches from './functions/update_upcoming_matches.js';
-import syncMenT20IRankings from './functions/update_team-rankings.js';
-
 import syncLeagueStandings from './functions/update_standings.js';
 import syncMenRankings from './functions/update_team-rankings.js';
+
 process.on('unhandledRejection', (reason, promise) => {
   console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason);
 });
@@ -64,6 +63,7 @@ async function runSync() {
     await syncUpcomingMatches();
     await syncPreviousMatches();
     await syncMenRankings();
+    await syncLeagueStandings();
 
     console.log(`✅ Sync Cycle Completed Successfully.`);
   } catch (error) {
