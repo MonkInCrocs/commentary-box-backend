@@ -6,7 +6,7 @@ async function syncUpcomingMatches() {
     // --- STEP 1: DYNAMIC RANGE CALCULATION ---
     const now = new Date();
     const oneWeekLater = new Date();
-    oneWeekLater.setDate(now.getDate() + 7); 
+    oneWeekLater.setDate(now.getDate() + 30); 
 
     const formatDate = (date) => date.toISOString().split('T')[0];
     const START_DATE = formatDate(now);
