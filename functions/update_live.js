@@ -16,11 +16,11 @@ async function syncLiveMatches(syncStartTime) {
         });
 
         const liveData = response.data.data || [];
-        const league17Matches = liveData.filter(match => match.league_id === 17);
+        const league1Matches = liveData.filter(match => match.league_id === 1);
 
         // --- STEP A: UPSERT ACTIVE MATCHES ---
-        if (league17Matches.length > 0) {
-            const matchesToSync = league17Matches.map(match => {
+        if (league1Matches.length > 0) {
+            const matchesToSync = league1Matches.map(match => {
                 let tossString = "Pending";
                 if (match.toss_won_team_id) {
                     const winnerName = match.toss_won_team_id === match.localteam_id

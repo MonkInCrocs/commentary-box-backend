@@ -38,7 +38,7 @@ async function syncUpcomingMatches() {
                     sort: 'starting_at',
                     'filter[starts_between]': `${START_DATE},${END_DATE}`,
                     'filter[status]': 'NS', // Strictly fetch 'Not Started'
-                    'filter[league_id]': 17, // 🎯 TARGET LEAGUE 17 ONLY
+                    'filter[league_id]': 1, // 🎯 TARGET LEAGUE 1 (IPL) ONLY
                     include: 'localteam,visitorteam'
                 }
             });
