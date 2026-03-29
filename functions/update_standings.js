@@ -5,8 +5,8 @@ import 'dotenv/config';
 async function syncLeagueStandings() {
     console.log(`--- 📊 League Standings Refresh Started at ${new Date().toLocaleTimeString()} ---`);
 
-    // Target Leagues: 17 (ICC) and 1 (IPL)
-    const leagueIds = [17, 1];
+    // Target Leagues: 1 (IPL)
+    const leagueIds = [1];
 
     try {
         for (const leagueId of leagueIds) { // Fixed: plural 'leagueIds'
