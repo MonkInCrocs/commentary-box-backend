@@ -3,7 +3,7 @@ import supabase from "../config/database.js";
 import 'dotenv/config';
 
 async function syncPreviousMatches() {
-    console.log("--- 🏏 syncPreviousMatches: League 17 Deep Sync with Player Auto-Fill ---");
+    console.log("--- 🏏 syncPreviousMatches: League 1 Deep Sync with Player Auto-Fill ---");
 
     try {
         const now = new Date();
@@ -17,7 +17,7 @@ async function syncPreviousMatches() {
             params: {
                 api_token: process.env.SPORTMONKS_API_KEY,
                 'filter[starts_between]': DATE_RANGE,
-                'filter[league_id]': 17, 
+                'filter[league_id]': 1, 
                 include: 'scoreboards' 
             }
         });
